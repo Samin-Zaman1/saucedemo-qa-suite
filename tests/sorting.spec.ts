@@ -6,8 +6,9 @@ import type { SortOption } from '../pages/InventoryPage';
 const byName = (a: string, b: string) => a.localeCompare(b);
 
 test.describe('Product sorting', () => {
-    test.beforeEach(async ({ loginPage }) => {
+    test.beforeEach(async ({ loginPage, inventoryPage }) => {
         await loginPage.login(USERS.standard, PASSWORD);
+        await inventoryPage.waitForProducts();
     });
 
     test('defaults to Name (A to Z)', async ({ inventoryPage }) => {

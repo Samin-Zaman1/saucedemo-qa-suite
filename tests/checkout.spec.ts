@@ -30,6 +30,7 @@ test.describe('Checkout', () => {
     test('overview totals add up: item total, 8% tax and grand total', async ({ cartPage, checkoutPage }) => {
         await cartPage.checkout();
         await checkoutPage.submitInfo(customer);
+        await expect(checkoutPage.itemNames).toHaveCount(2);
 
         // Work from the prices shown on the page rather than hard-coding them,
         // so the test checks the arithmetic, not a snapshot of today's catalogue.
