@@ -44,6 +44,40 @@ test.describe('standard_user', () => {
             await expect(checkoutPage.subtotal).toHaveText(/^Item total: \$\d+\.\d{2}$/);
         },
     );
+
+    test.fail(
+        'checkout is not offered for an empty cart',
+        bug('An empty cart can be checked out: the overview shows "Total: $0.00" and Finish places the order.'),
+        async ({ inventoryPage, cartPage }) => {
+            await inventoryPage.openCart();
+            await expect(cartPage.itemNames).toHaveCount(0);
+            await expect(cartPage.checkoutButton).toBeDisabled({ timeout: 2_000 });
+        },
+    );
+
+    test.fail(
+        'Reset App State also resets the products page buttons',
+        bug('Reset empties the cart, but products that were in it still show "Remove" until the page is reloaded.'),
+        async ({ inventoryPage, sideMenu }) => {
+            await inventoryPage.addToCart('Sauce Labs Backpack');
+            await sideMenu.resetAppState();
+            await expect(inventoryPage.shoppingCartBadge).toHaveCount(0);
+
+            await expect(
+                inventoryPage.item('Sauce Labs Backpack').getByRole('button', { name: 'Add to cart' }),
+            ).toBeVisible({ timeout: 2_000 });
+        },
+    );
+
+    test.fail(
+        'an unknown product shows no price',
+        bug('inventory-item.html?id=999 shows "ITEM NOT FOUND" but still lists a price of "$√-1" and an Add to cart button.'),
+        async ({ productPage }) => {
+            await productPage.goto(999);
+            await expect(productPage.name).toHaveText('ITEM NOT FOUND');
+            await expect(productPage.price).toBeHidden({ timeout: 2_000 });
+        },
+    );
 });
 
 test.describe('problem_user', () => {
@@ -55,6 +89,7 @@ test.describe('problem_user', () => {
         'every product shows its own image',
         bug('All six products show the same 404 placeholder image.'),
         async ({ inventoryPage }) => {
+            await inventoryPage.waitForProducts();
             const sources = await inventoryPage.itemImages.evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src')));
             expect(new Set(sources).size).toBe(ALL_PRODUCTS.length);
         },
@@ -173,6 +208,7 @@ test.describe('visual_user', () => {
         'every product image loads',
         bug('The backpack shows the 404 placeholder image.'),
         async ({ inventoryPage }) => {
+            await inventoryPage.waitForProducts();
             const sources = await inventoryPage.itemImages.evaluateAll((imgs) => imgs.map((i) => i.getAttribute('src') ?? ''));
             expect(sources.filter((s) => s.includes('404'))).toEqual([]);
         },

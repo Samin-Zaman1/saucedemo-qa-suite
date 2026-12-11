@@ -10,6 +10,11 @@ jobs:
   test:
     timeout-minutes: 30
     runs-on: ubuntu-latest
+    # Playwright's official image has all three browsers and their system
+    # libraries preinstalled; installing them with apt took up to 28 minutes.
+    # Keep the tag in step with @playwright/test in package-lock.json.
+    container:
+      image: mcr.microsoft.com/playwright:v1.63.0-noble
     steps:
     - uses: actions/checkout@v4
     - uses: actions/setup-node@v4
@@ -20,11 +25,11 @@ jobs:
       run: npm ci
     - name: Typecheck
       run: npm run typecheck
-    - name: Install Playwright Browsers
-      run: npx playwright install --with-deps chromium
     - name: Run Playwright tests
       run: npx playwright test
       env:
+        # Firefox in the Playwright image needs HOME pointing at root.
+        HOME: /root
         REQRES_API_KEY: ${{ secrets.REQRES_API_KEY }}
     - uses: actions/upload-artifact@v4
       if: ${{ !cancelled() }}

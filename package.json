@@ -4,6 +4,8 @@
   "description": "Playwright + TypeScript UI and API test suite for saucedemo.com",
   "scripts": {
     "test": "playwright test",
+    "test:chromium": "playwright test --project=api --project=chromium",
+    "test:api": "playwright test --project=api",
     "typecheck": "tsc --noEmit",
     "report": "playwright show-report"
   },

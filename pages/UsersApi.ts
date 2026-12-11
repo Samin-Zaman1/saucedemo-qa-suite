@@ -1,20 +1,14 @@
-import { type APIRequestContext, type APIResponse } from '@playwright/test';
+import { type APIResponse } from '@playwright/test';
+import { ReqresClient } from './ReqresClient';
 
 export type UserPayload = {
   name: string;
   job: string;
 };
 
-export class UsersApi {
-  private readonly baseUrl = process.env.API_BASE_URL ?? 'https://reqres.in/api';
-  private readonly headers: { 'x-api-key': string };
-
-  constructor(private readonly request: APIRequestContext) {
-    const key = process.env.REQRES_API_KEY;
-    if (!key) {
-      throw new Error('REQRES_API_KEY is not set. Add it to .env locally or to GitHub Actions secrets.');
-    }
-    this.headers = { 'x-api-key': key };
+export class UsersApi extends ReqresClient {
+  async listUsers(page: number): Promise<APIResponse> {
+    return this.request.get(`${this.baseUrl}/users`, { headers: this.headers, params: { page } });
   }
 
   async getUser(id: number): Promise<APIResponse> {
@@ -25,7 +19,20 @@ export class UsersApi {
     return this.request.post(`${this.baseUrl}/users`, { headers: this.headers, data: user });
   }
 
+  /** Sends any body as-is, for testing how the API handles invalid input. */
+  async createUserRaw(body: object): Promise<APIResponse> {
+    return this.request.post(`${this.baseUrl}/users`, { headers: this.headers, data: body });
+  }
+
   async updateUser(id: number, user: UserPayload): Promise<APIResponse> {
     return this.request.put(`${this.baseUrl}/users/${id}`, { headers: this.headers, data: user });
+  }
+
+  async patchUser(id: number, changes: Partial<UserPayload>): Promise<APIResponse> {
+    return this.request.patch(`${this.baseUrl}/users/${id}`, { headers: this.headers, data: changes });
+  }
+
+  async deleteUser(id: number): Promise<APIResponse> {
+    return this.request.delete(`${this.baseUrl}/users/${id}`, { headers: this.headers });
   }
 }
