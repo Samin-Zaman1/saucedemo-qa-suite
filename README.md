@@ -82,6 +82,8 @@ Each bug carries a `known bug` annotation, visible next to the test in the HTML 
 2. Run the API tests once, and the UI tests in Chromium, Firefox and WebKit.
 3. Upload the HTML report as an artifact. On `main`, also publish it to GitHub Pages.
 
+The job runs in Playwright's official Docker image, which already has all three browsers and their system libraries, so CI doesn't spend time installing them.
+
 Failures also appear as inline annotations on the pull request.
 
 ## Run locally
